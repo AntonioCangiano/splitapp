@@ -1,0 +1,82 @@
+<div class="page-header">
+  <h1>Nuova Spesa &mdash; {{group.name}}</h1>
+  <a href="/groups/{{group.id}}" class="btn btn-outline">&larr; Indietro</a>
+</div>
+
+<div class="form-container">
+  <div class="card">
+    <form method="POST" action="/groups/{{group.id}}/expenses" id="expenseForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="description">Descrizione <span class="required">*</span></label>
+          <input type="text" id="description" name="description" class="form-control" required autofocus placeholder="es. Cena al ristorante">
+        </div>
+        <div class="form-group">
+          <label for="amount">Importo (&euro;) <span class="required">*</span></label>
+          <input type="number" id="amount" name="amount" class="form-control" step="0.01" min="0.01" required placeholder="0.00">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="paid_by">Pagato da <span class="required">*</span></label>
+          <select id="paid_by" name="paid_by" class="form-control" required>
+            {{#each members}}
+              <option value="{{this.id}}" {{#if (eq this.id ../currentUserId)}}selected{{/if}}>{{this.username}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="category">Categoria</label>
+          <select id="category" name="category" class="form-control">
+            {{#each categories}}
+              <option value="{{this}}" {{#if (eq this "altro")}}selected{{/if}}>{{this}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="date">Data <span class="required">*</span></label>
+          <input type="date" id="date" name="date" class="form-control" required value="{{today}}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Divisione</label>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="split_type" value="equal" checked> Uguale tra i partecipanti
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="split_type" value="custom"> Quote personalizzate
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Partecipanti <span class="required">*</span></label>
+        <div class="participants-list">
+          {{#each members}}
+            <div class="participant-item">
+              <label class="checkbox-label">
+                <input type="checkbox" class="participant-cb" name="participants" value="{{this.id}}" {{#if (eq this.id ../currentUserId)}}checked{{/if}}>
+                {{this.username}}
+              </label>
+              <div class="custom-share-wrap" data-share="{{this.id}}" style="display:none">
+                <input type="number" class="form-control form-control-sm share-input" name="share_{{this.id}}" data-uid="{{this.id}}" step="0.01" min="0" placeholder="0.00">
+              </div>
+            </div>
+          {{/each}}
+        </div>
+        <div class="share-total-box" id="shareTotalBox" style="display:none">
+          Somma quote: <strong>&euro;<span id="shareTotalVal">0.00</span></strong> / Totale: <strong>&euro;<span id="expenseTotalVal">0.00</span></strong>
+          <span id="shareWarning" class="share-warning" style="display:none">Le quote non corrispondono.</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Aggiungi Spesa</button>
+        <a href="/groups/{{group.id}}" class="btn btn-outline">Annulla</a>
+      </div>
+    </form>
+  </div>
+</div>

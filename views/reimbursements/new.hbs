@@ -1,0 +1,41 @@
+<div class="page-header">
+  <h1>Registra Rimborso &mdash; {{group.name}}</h1>
+  <a href="/groups/{{group.id}}" class="btn btn-outline">&larr; Indietro</a>
+</div>
+
+<div class="form-container">
+  <div class="card">
+    <p class="muted" style="margin-bottom:1.25rem">
+      Stai registrando un pagamento da <strong>{{currentUser.username}}</strong> verso un altro membro.
+    </p>
+    <form method="POST" action="/groups/{{group.id}}/reimbursements">
+      <div class="form-group">
+        <label for="to_user">Rimborsa a <span class="required">*</span></label>
+        <select id="to_user" name="to_user" class="form-control" required>
+          <option value="">Seleziona un membro...</option>
+          {{#each others}}
+            <option value="{{this.id}}">{{this.username}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="amount">Importo (&euro;) <span class="required">*</span></label>
+          <input type="number" id="amount" name="amount" class="form-control" step="0.01" min="0.01" required placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label for="date">Data <span class="required">*</span></label>
+          <input type="date" id="date" name="date" class="form-control" required value="{{today}}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="note">Nota <small class="muted">(opzionale)</small></label>
+        <input type="text" id="note" name="note" class="form-control" placeholder="es. Bonifico del 15 maggio">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Registra Rimborso</button>
+        <a href="/groups/{{group.id}}" class="btn btn-outline">Annulla</a>
+      </div>
+    </form>
+  </div>
+</div>

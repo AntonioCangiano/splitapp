@@ -1,0 +1,11 @@
+<nav class="navbar">
+  <a href="/groups" class="nav-brand">SplitApp</a>
+  <div class="nav-links">
+    {{#if currentUser}}
+      <a href="/profile" class="nav-user" title="Il mio profilo">{{currentUser.username}}</a>
+      <form method="POST" action="/logout" class="inline-form">
+        <button type="submit" class="btn btn-sm btn-outline-white">Esci</button>
+      </form>
+    {{/if}}
+  </div>
+</nav>

@@ -1,0 +1,24 @@
+<div class="page-header">
+  <h1>I miei gruppi</h1>
+  <a href="/groups/new" class="btn btn-primary">+ Nuovo Gruppo</a>
+</div>
+
+{{#if groups.length}}
+  <div class="grid">
+    {{#each groups}}
+      <a href="/groups/{{this.id}}" class="card card-link">
+        <h2 class="card-title">{{this.name}}</h2>
+        {{#if this.description}}<p class="card-text">{{this.description}}</p>{{/if}}
+        <div class="card-meta">
+          <span>{{this.member_count}} partecipanti</span>
+          <span>Creato da {{this.creator_name}}</span>
+        </div>
+      </a>
+    {{/each}}
+  </div>
+{{else}}
+  <div class="empty-state">
+    <p>Non hai ancora nessun gruppo.</p>
+    <a href="/groups/new" class="btn btn-primary">Crea il tuo primo gruppo</a>
+  </div>
+{{/if}}

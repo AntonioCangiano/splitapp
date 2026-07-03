@@ -1,0 +1,25 @@
+<div class="auth-container">
+  <div class="card">
+    <h1 class="card-title text-center">Crea un account</h1>
+    <form method="POST" action="/register">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" class="form-control" required autofocus autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" class="form-control" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="password">Password <small class="muted">(min. 6 caratteri)</small></label>
+        <input type="password" id="password" name="password" class="form-control" required minlength="6" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label for="confirmPassword">Conferma Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" required autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Crea account</button>
+    </form>
+    <p class="auth-link">Hai già un account? <a href="/login">Accedi</a></p>
+  </div>
+</div>

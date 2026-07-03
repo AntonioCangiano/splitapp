@@ -1,0 +1,177 @@
+<div class="page-header">
+  <div>
+    <h1>{{group.name}}</h1>
+    {{#if group.description}}<p class="muted mt-0">{{group.description}}</p>{{/if}}
+  </div>
+  <div class="header-actions">
+    <a href="/groups/{{group.id}}/export/pdf" class="btn btn-outline btn-sm">Esporta PDF</a>
+    <a href="/groups/{{group.id}}/export/csv" class="btn btn-outline btn-sm">Esporta CSV</a>
+    {{#if isAdmin}}
+      <form method="POST" action="/groups/{{group.id}}/delete" class="inline-form"
+            onsubmit="return confirm('Eliminare il gruppo «{{group.name}}»? Spariranno tutte le spese, i rimborsi e lo storico. L\'azione è irreversibile.');">
+        <button type="submit" class="btn btn-sm btn-danger">Elimina gruppo</button>
+      </form>
+    {{/if}}
+    <a href="/groups" class="btn btn-outline btn-sm">&larr; Gruppi</a>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-main">
+
+    <div class="section-header">
+      <h2>Spese</h2>
+      <a href="/groups/{{group.id}}/expenses/new" class="btn btn-primary btn-sm">+ Aggiungi spesa</a>
+    </div>
+
+    <!-- Filtri (GET, lato server) -->
+    <form method="GET" action="/groups/{{group.id}}" class="filters-form">
+      <select name="category" class="form-control form-control-sm">
+        <option value="">Tutte le categorie</option>
+        {{#each categoryOptions}}
+          <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.value}}</option>
+        {{/each}}
+      </select>
+      <select name="member" class="form-control form-control-sm">
+        <option value="">Tutti i membri</option>
+        {{#each memberOptions}}
+          <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.username}}</option>
+        {{/each}}
+      </select>
+      <button type="submit" class="btn btn-ghost btn-sm">Filtra</button>
+      {{#if filterActive}}<a href="/groups/{{group.id}}" class="btn btn-ghost btn-sm">Reset</a>{{/if}}
+    </form>
+
+    {{#if expenses.length}}
+      <div class="expense-list">
+        {{#each expenses}}
+          <div class="expense-item">
+            <div class="expense-info">
+              <span class="expense-desc">{{this.description}}</span>
+              <span class="expense-meta">{{formatDate this.date}} &middot; <span class="badge badge-{{this.category}}">{{this.category}}</span></span>
+              <span class="expense-participants">Pagato da <strong>{{this.payer_name}}</strong> &middot;
+                {{#each this.participants}}{{this.username}} ({{money this.share_amount}}){{#unless @last}}, {{/unless}}{{/each}}
+              </span>
+            </div>
+            <div class="expense-right">
+              <span class="amount">{{money this.amount}}</span>
+              {{#if this.canDelete}}
+                <form method="POST" action="/groups/{{../group.id}}/expenses/{{this.id}}/delete" class="inline-form"
+                      onsubmit="return confirm('Eliminare questa spesa?');">
+                  <button type="submit" class="btn btn-sm btn-danger">Elimina</button>
+                </form>
+              {{/if}}
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    {{else}}
+      <p class="muted">Nessuna spesa trovata.</p>
+    {{/if}}
+
+    {{#if categoryTotals.length}}
+      <div class="section-header" style="margin-top:1.75rem"><h3>Totali per categoria</h3></div>
+      <div class="category-totals">
+        {{#each categoryTotals}}
+          <div class="category-item"><span class="badge badge-{{this.category}}">{{this.category}}</span><strong>{{money this.total}}</strong></div>
+        {{/each}}
+      </div>
+    {{/if}}
+
+    <div class="section-header" style="margin-top:2rem">
+      <h2>Rimborsi</h2>
+      <a href="/groups/{{group.id}}/reimbursements/new" class="btn btn-outline btn-sm">+ Aggiungi rimborso</a>
+    </div>
+    {{#if reimbursements.length}}
+      <div class="expense-list">
+        {{#each reimbursements}}
+          <div class="expense-item">
+            <div class="expense-info">
+              <span class="expense-desc"><strong>{{this.from_name}}</strong> &rarr; <strong>{{this.to_name}}</strong></span>
+              <span class="expense-meta">{{formatDate this.date}}{{#if this.note}} &middot; {{this.note}}{{/if}}</span>
+            </div>
+            <div class="expense-right">
+              <span class="amount">{{money this.amount}}</span>
+              {{#if this.canDelete}}
+                <form method="POST" action="/groups/{{../group.id}}/reimbursements/{{this.id}}/delete" class="inline-form"
+                      onsubmit="return confirm('Eliminare questo rimborso?');">
+                  <button type="submit" class="btn btn-sm btn-danger">Elimina</button>
+                </form>
+              {{/if}}
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    {{else}}
+      <p class="muted">Nessun rimborso registrato.</p>
+    {{/if}}
+
+    <div class="section-header" style="margin-top:2rem"><h2>Storico operazioni</h2></div>
+    {{#if history.length}}
+      <ul class="history-list">
+        {{#each history}}
+          <li class="history-item">
+            <div class="history-info">
+              <span class="history-tag history-tag-{{actionClass this.action}}">{{actionLabel this.action}}</span>
+              <span class="history-text">{{this.description}}</span>
+              <span class="history-meta">{{this.actor}} &middot; {{formatDateTime this.created_at}}</span>
+            </div>
+            {{#unless (eq this.amount null)}}<span class="amount">{{money this.amount}}</span>{{/unless}}
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p class="muted">Nessuna operazione registrata.</p>
+    {{/if}}
+
+  </div>
+
+  <div class="detail-sidebar">
+
+    <div class="card">
+      <h3 class="card-title">Partecipanti ({{members.length}})</h3>
+      <ul class="member-list">
+        {{#each members}}
+          <li>{{this.username}}
+            {{#if (eq this.id ../group.created_by)}}<span class="badge">admin</span>{{/if}}
+            {{#if (eq this.id ../currentUserId)}}<span class="badge badge-you">tu</span>{{/if}}
+          </li>
+        {{/each}}
+      </ul>
+      {{#if isAdmin}}
+        <form method="POST" action="/groups/{{group.id}}/members" class="add-member-form">
+          <input type="email" name="email" class="form-control form-control-sm" placeholder="Email del membro" required>
+          <button type="submit" class="btn btn-sm btn-primary">+</button>
+        </form>
+      {{/if}}
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Saldi</h3>
+      <ul class="balance-list" data-balances="{{group.id}}">
+        {{#each balances}}
+          <li class="balance-item {{#if (gt this.amount 0)}}credit{{else}}{{#if (lt this.amount 0)}}debt{{else}}even{{/if}}{{/if}}">
+            <span>{{this.user.username}}</span>
+            <span class="balance-amount">{{signed this.amount}}{{#if (gt this.amount 0)}} <small>da ricevere</small>{{else}}{{#if (lt this.amount 0)}} <small>da dare</small>{{/if}}{{/if}}</span>
+          </li>
+        {{/each}}
+      </ul>
+    </div>
+
+    {{#if suggested.length}}
+      <div class="card card-suggested" data-suggested="{{group.id}}">
+        <h3 class="card-title">Debiti minimi</h3>
+        <p class="muted-sm">Numero minimo di pagamenti per chiudere tutti i conti.</p>
+        <ul class="transaction-list">
+          {{#each suggested}}
+            <li><strong>{{this.from.username}}</strong> &rarr; <strong>{{this.to.username}}</strong><span class="tran-amount">{{money this.amount}}</span></li>
+          {{/each}}
+        </ul>
+      </div>
+    {{/if}}
+    {{#if allEven}}
+      <div class="card"><p class="muted-sm text-center">Tutti i saldi sono in pari.</p></div>
+    {{/if}}
+
+  </div>
+</div>

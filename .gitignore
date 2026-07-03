@@ -1,0 +1,20 @@
+# Dipendenze
+node_modules/
+
+# Database SQLite (generato a runtime / da npm run seed)
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Log
+npm-debug.log*
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
